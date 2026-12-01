@@ -9,12 +9,22 @@
   班番号・戸番をさがすための地図（スマホ用）。姓は載せない。
   地図は han-koban-map.svg（地図アプリの 印刷 → 全図1枚 → 表示「番号のみ」→「スマホ用のSVGを書き出す」で作る）。
   区画や番号が変わったら、書き出し直して同じ名前で置き換え、下の img の ?v= の数字を1つ増やす（スマホに残った古い地図を読み直させるため）。
+  2026-12-01: v=5 は、書き出した SVG を手で2か所直してある（地図アプリで書き出し直すと消えるので、そのときはもう一度直すか、地図アプリ側を直す）。
+    ・72・101班 戸番3 に「(株)クリエイト」の名前を入れた（番号のみの表示では、会館・駐在所など以外の名前は出ないため）
+    ・関ヶ谷自治会館の文字を小さくして区画に収め、「関ヶ谷」が横に引き伸ばされていたのをやめた
+  利用登録フォーム（liff-registration）は、このページを画面に重ねて開く。右上の「閉じる」は、フォームに banmap-close と知らせて消してもらう。
 -->
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
   body { font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif; color: #111; background: #f3f5f4; display: flex; flex-direction: column; }
   header { background: #fff; padding: 12px 14px 10px; border-bottom: 1px solid #b1b4b6; flex: none; }
+  /* 見出しの右に「閉じる」。利用登録フォームの中で開いたときは、押すとフォームに戻る（入力は消えない） */
+  .top { display: flex; align-items: flex-start; gap: 10px; }
+  .top h1 { flex: 1; min-width: 0; }
+  #close { flex: none; min-height: 48px; padding: 0 14px; font-size: 17px; color: #111; background: #f3f2f1; border-radius: 10px; box-shadow: 0 3px 0 #929191; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  #close b { font-size: 26px; line-height: 1; }
+  #close-hint { font-size: 15px; line-height: 1.6; margin-top: 8px; padding: 8px 10px; background: #fff7bf; border-left: 5px solid #ffdd00; color: #111; }
   h1 { font-size: 20px; line-height: 1.3; border-left: 6px solid #00703c; padding-left: 10px; }
   .how { font-size: 16px; line-height: 1.6; margin-top: 8px; color: #333; }
   .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 15px; color: #333; }
@@ -37,7 +47,11 @@
 </head>
 <body>
   <header>
-    <h1>班番号・戸番をさがす</h1>
+    <div class="top">
+      <h1>班番号・戸番をさがす</h1>
+      <button type="button" id="close" aria-label="地図を閉じる"><b aria-hidden="true">×</b>閉じる</button>
+    </div>
+    <p id="close-hint" hidden>この画面は、LINE の画面の上のほうにある「×」または「＜」で閉じてください。</p>
     <p class="how">下の［大きく］を押して、ご自宅のあたりを指で動かしてさがしてください。</p>
     <p class="legend">
       <span><i class="badge">12</i>班番号</span>
@@ -47,7 +61,7 @@
     </p>
     <p class="note">「56・57」のように合併した班の方は、合併前の班番号を、利用登録の「班」に入れてください。</p>
   </header>
-  <div id="view"><img id="map" src="han-koban-map.svg?v=4" alt="関ヶ谷自治会の地図（班番号と戸番）"></div>
+  <div id="view"><img id="map" src="han-koban-map.svg?v=5" alt="関ヶ谷自治会の地図（班番号と戸番）"></div>
   <footer>
     <button type="button" id="out" class="sub">小さく</button>
     <button type="button" id="all" class="sub">全体</button>
@@ -76,6 +90,21 @@
   document.getElementById('out').addEventListener('click', () => apply(step - 1));
   document.getElementById('all').addEventListener('click', () => apply(0));
   apply(0);
+
+  // 閉じる:
+  //   利用登録フォームの中（フォームがこのページを重ねて出している）… フォームに「閉じて」と知らせる。フォームがこの地図を消すので、入力はそのまま残る
+  //   このページだけを開いているとき（トークのボタンから）… 画面を閉じてみる。閉じられない LINE もあるので、だめなら閉じ方を出す
+  document.getElementById('close').addEventListener('click', () => {
+    if (window.parent !== window) {
+      window.parent.postMessage({ type: 'banmap-close' }, '*');
+      return;
+    }
+    window.close();
+    setTimeout(() => {
+      if (history.length > 1) history.back();
+      setTimeout(() => { document.getElementById('close-hint').hidden = false; }, 400);
+    }, 300);
+  });
 </script>
 </body>
 </html>
